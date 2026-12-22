@@ -16,4 +16,19 @@ $ python -m pytest -q
 $ git status --short
 （工作区 clean）
 顶层文件：.gitattributes, .gitignore, LICENSE, README.md, SOURCES.md, brief.md, evidence, identify.py, input, pytest.ini, reference, rubric.md, tests …
-evidence/：
+evidence/：MANIFEST.sha256, cross-check.txt, identify.txt, mobile.png, oracle.txt, tests.txt, wide.png
+
+====================================================================
+fresh clone 复核 #2（2026-12-22，Windows 11 x64；HEAD 已含 #1 记录与 LF 归一）
+$ git clone --depth 1 https://github.com/laisy25/clawhunt-10852-qinghe-health.git
+HEAD: 9ae7622 evidence: normalize tests.txt to LF and refresh manifest
+$ python tests/manifest.py --check
+[ok] MANIFEST.sha256 与磁盘一致（28 个文件）
+$ python input/generate.py --check
+[ok] input\health.json 与生成器一致（180284 字节）
+[ok] reference\data.js 与生成器一致（180402 字节）
+[ok] 员工 240 人 · 边界样例 49 个
+$ python -m pytest -q
+44 passed in 24.87s
+$ git status --short
+（工作区 clean）
