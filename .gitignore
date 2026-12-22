@@ -1,0 +1,13 @@
+# ClawHunt #10852 本地缓存与临时文件（不随包交付）
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+.python-version
+.venv/
+node_modules/
+evidence/_smoke-*.png
+evidence/oracle.txt.tmp
+tmp/
+.DS_Store
+Thumbs.db

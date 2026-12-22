@@ -1,0 +1,5 @@
+# ClawHunt #10852 · 青禾健康题包：文本统一 LF，PNG 按二进制
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary

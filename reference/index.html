@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:"
+    />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="青禾科技 2025 年度员工健康体检风险分层看板：离线可运行的体检数据看板，含异常项判定、代谢综合征、风险分层、风险分与优先序、三年趋势、随访备注与安全 CSV 导出。"
+    />
+    <title>青禾健康 · 2025 年度员工体检风险分层看板</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="data.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主要内容</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 44 44" width="38" height="38" aria-hidden="true">
+            <rect x="2" y="2" width="40" height="40" rx="11" fill="#0b4f47" />
+            <path
+              d="M22 33c-6.2-4.4-10-8-10-12.2 0-2.7 2.1-4.8 4.7-4.8 2 0 3.9 1.2 5.3 3.2 1.4-2 3.3-3.2 5.3-3.2 2.6 0 4.7 2.1 4.7 4.8C32 25 28.2 28.6 22 33Z"
+              fill="#e9f6f1"
+            />
+            <path d="M10 23h6l2.2-4.6 3.2 9 2.4-5.4 1.8 3h6.4" fill="none" stroke="#7fd1bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="brand-text">
+            <b>青禾健康</b>
+            <span>QINGHE HEALTH · 员工体检与慢病风险分层</span>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="pill-badge">2025 年度体检</span>
+          <span class="topbar-note">240 人 · 6 部门 · 2023–2025 · 合成演练数据</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="hero" aria-label="体检批次与导出">
+        <div class="hero-main">
+          <p class="eyebrow">ANNUAL HEALTH REVIEW · 2025.11.14</p>
+          <h1>年度体检<span class="h1-sep"> · </span><span class="h1-tail">风险分层看板</span></h1>
+          <p class="lede">
+            把 240 名员工的体检指标按统一口径判成「异常项 → 代谢综合征 → 风险分层 → 风险分 → 优先序」，让 HR、部门健康管理员与体检中心在同一份页面上对账、排随访。
+          </p>
+          <p id="context" class="context" aria-live="polite">正在载入体检数据…</p>
+        </div>
+        <div class="hero-side">
+          <button id="download" class="btn-primary" type="button" disabled>
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            导出当前名单 CSV
+          </button>
+          <p class="hero-hint">导出跟随当前筛选；空结果时按钮禁用。CSV 为 26 列，UTF-8 BOM + CRLF + 全字段引号。</p>
+        </div>
+      </section>
+
+      <section class="card filters" aria-label="筛选条件">
+        <div class="filters-head">
+          <h2>筛选范围</h2>
+          <p class="filters-note">
+            概览、风险构成、异常项、名单、详情与导出跟随全部筛选；<b>部门对比</b>只随性别 + 年龄段；<b>年度趋势</b>只随性别；判定与优先序不随筛选重算。
+          </p>
+        </div>
+        <div class="filter-grid">
+          <label class="field">
+            <span>部门</span>
+            <select id="dept"></select>
+          </label>
+          <label class="field">
+            <span>性别</span>
+            <select id="gender"></select>
+          </label>
+          <label class="field">
+            <span>年龄段</span>
+            <select id="ageGroup"></select>
+          </label>
+          <label class="field">
+            <span>风险分层</span>
+            <select id="tier"></select>
+          </label>
+          <label class="field">
+            <span>关注</span>
+            <select id="focus"></select>
+          </label>
+          <label class="field field-search">
+            <span>搜索编号</span>
+            <input id="q" type="search" placeholder="如 QH250210" autocomplete="off" spellcheck="false" />
+          </label>
+          <button id="reset" class="btn-ghost reset-btn" type="button">清除全部筛选</button>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="概览指标">
+        <article class="kpi kpi-count" data-kpi="count">
+          <span class="kpi-label">参检人数</span>
+          <strong>—</strong>
+          <small>—</small>
+        </article>
+        <article class="kpi kpi-high" data-kpi="high">
+          <span class="kpi-label">高危</span>
+          <strong>—</strong>
+          <small>—</small>
+        </article>
+        <article class="kpi kpi-mid" data-kpi="mid">
+          <span class="kpi-label">中危</span>
+          <strong>—</strong>
+          <small>—</small>
+        </article>
+        <article class="kpi kpi-mean" data-kpi="mean">
+          <span class="kpi-label">平均风险分</span>
+          <strong>—</strong>
+          <small>—</small>
+        </article>
+        <article class="kpi kpi-mets" data-kpi="mets">
+          <span class="kpi-label">代谢综合征</span>
+          <strong>—</strong>
+          <small>—</small>
+        </article>
+        <article class="kpi kpi-rising" data-kpi="rising">
+          <span class="kpi-label">连续三年上升</span>
+          <strong>—</strong>
+          <small>—</small>
+        </article>
+      </section>
+
+      <section class="insights" aria-label="构成、异常项与年度趋势">
+        <article class="card chart-card" id="tierCard">
+          <div class="card-head">
+            <h2>风险分层构成</h2>
+            <span class="card-note">跟随全部筛选</span>
+          </div>
+          <div class="tier-body">
+            <div class="donut-wrap">
+              <svg id="tierDonut" viewBox="0 0 180 180" role="img" aria-label="风险分层构成环形图"></svg>
+              <div class="donut-center" aria-hidden="true"><b id="tierTotal">0</b><span>人</span></div>
+            </div>
+            <ul id="tierLegend" class="legend-list"></ul>
+          </div>
+          <p id="tierEmpty" class="empty-note" hidden>当前筛选下没有员工。</p>
+        </article>
+
+        <article class="card chart-card" id="abnormalCard">
+          <div class="card-head">
+            <h2>异常项检出</h2>
+            <span class="card-note">7 项 · 跟随全部筛选</span>
+          </div>
+          <div id="abnormalBars" class="bar-list"></div>
+        </article>
+
+        <article class="card chart-card" id="trendCard">
+          <div class="card-head">
+            <h2>三年指标趋势</h2>
+            <span class="card-note">只随性别变化</span>
+          </div>
+          <div class="trend-legend" id="trendLegend"></div>
+          <p id="trendScope" class="trend-scope">—</p>
+          <svg id="trendChart" viewBox="0 0 640 280" role="img" aria-label="2023 至 2025 年血压偏高率、血糖偏高率与超重肥胖率趋势"></svg>
+          <div id="trendTable" class="trend-data"></div>
+          <p class="chart-foot">血压偏高 = 收缩压 ≥140 或舒张压 ≥90；血糖偏高 = 空腹血糖 ≥6.1；超重肥胖 = BMI ≥24.0。历史两年取档案记录，2025 取本次体检值。</p>
+        </article>
+      </section>
+
+      <section class="main-grid" aria-label="随访名单与员工详情">
+        <article class="card list-card" id="listCard" aria-label="随访优先名单">
+          <div class="card-head">
+            <h2>随访优先名单</h2>
+            <span id="tally" class="card-note">—</span>
+          </div>
+          <div id="listScroll" class="list-scroll">
+            <div class="list-head" aria-hidden="true">
+              <span>优先序</span><span>编号</span><span>部门</span><span>性别</span><span>年龄</span><span>风险分层</span><span>风险分</span><span>异常项</span><span>备注</span>
+            </div>
+            <div id="rows" role="listbox" aria-label="按优先序排列的员工名单"></div>
+            <div id="empty" class="empty-state" hidden>
+              <p class="empty-title">当前筛选下没有符合条件的员工</p>
+              <p class="empty-sub">试试放宽条件，或清除全部筛选回到 240 人名单。</p>
+              <button id="recover" class="btn-ghost" type="button">清除全部筛选</button>
+            </div>
+          </div>
+          <p class="chart-foot list-foot">名单默认按优先序升序（1 为最高优先级）；在卡片内独立滚动，可用 ↑ / ↓ / Home / End 切换选中。</p>
+        </article>
+
+        <article class="card detail-card" id="detailCard" aria-label="员工详情">
+          <div id="detail">
+            <div class="detail-head">
+              <div>
+                <p class="eyebrow small">FOLLOW-UP PROFILE</p>
+                <h2 id="dId">—</h2>
+                <p id="dMeta" class="detail-meta">—</p>
+                <div id="dTags" class="tag-row"></div>
+              </div>
+              <button id="back" class="btn-ghost back-btn" type="button">← 返回名单</button>
+            </div>
+
+            <div class="detail-top">
+              <div class="dstat"><span>风险分层</span><strong id="dTier">—</strong></div>
+              <div class="dstat"><span>风险分</span><strong id="dScore">—</strong></div>
+              <div class="dstat"><span>优先序</span><strong id="dPriority">—</strong></div>
+              <div class="dstat"><span>异常项数</span><strong id="dAbnCount">—</strong></div>
+            </div>
+
+            <div class="detail-section">
+              <h3>风险分拆解</h3>
+              <div id="dScoreTable" class="score-table"></div>
+              <p id="dScoreNote" class="section-note"></p>
+            </div>
+
+            <div class="detail-section">
+              <h3>异常项判定（7 项）</h3>
+              <div id="dAbnormal" class="check-list"></div>
+            </div>
+
+            <div class="detail-section">
+              <h3>代谢综合征（5 项中 ≥3 项）</h3>
+              <div id="dMets" class="mets-grid"></div>
+              <p id="dMetsNote" class="section-note"></p>
+            </div>
+
+            <div class="detail-section">
+              <h3>三年趋势（2023 → 2024 → 2025）</h3>
+              <div id="dTrend" class="trend-table"></div>
+              <p class="section-note">连续三年上升 = 2023 &lt; 2024 &lt; 2025（严格递增）；任一年相等或下降即不算。2025 年 BMI 由本次身高体重计算。</p>
+            </div>
+
+            <div class="detail-section note-section">
+              <h3>随访备注</h3>
+              <p id="noteHint" class="section-note">本机保存 · 不改变风险分层、风险分与优先序</p>
+              <label class="sr-only" for="noteInput">随访备注（最多 120 字）</label>
+              <textarea id="noteInput" rows="3" maxlength="120" placeholder="例如：已电话预约 12 月 5 日复测血压与空腹血糖。"></textarea>
+              <div class="note-actions">
+                <span id="noteCount" class="note-count">0 / 120</span>
+                <button id="saveNote" class="btn-primary small" type="button">保存备注</button>
+                <button id="clearNote" class="btn-ghost small" type="button">清空备注</button>
+                <span id="noteFeedback" class="note-feedback" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="noDetail" class="empty-state" hidden>
+            <p class="empty-title">还没有选中员工</p>
+            <p class="empty-sub">在左侧名单中点选一行，或清除全部筛选后查看优先序第 1 位。</p>
+            <button id="recover2" class="btn-ghost" type="button">清除全部筛选</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="card dept-card" aria-label="部门对比">
+        <div class="card-head">
+          <h2>部门对比</h2>
+          <span class="card-note">只随性别 + 年龄段变化 · 当前部门高亮</span>
+        </div>
+        <div class="table-scroll">
+          <table id="deptTable">
+            <thead>
+              <tr>
+                <th scope="col">部门</th>
+                <th scope="col">人数</th>
+                <th scope="col">高危人数</th>
+                <th scope="col">高危率</th>
+                <th scope="col">平均风险分</th>
+                <th scope="col">平均异常项</th>
+                <th scope="col">代谢综合征</th>
+                <th scope="col">连续三年上升</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="chart-foot">部门筛选只高亮当前行，不缩小对比范围；人数为 0 时比率与均值显示「—」。平均风险分、平均异常项保留 1 位小数（half-up）。</p>
+      </section>
+
+      <section class="card rules-card" id="rules" aria-label="口径与数据说明">
+        <div class="card-head">
+          <h2>口径与数据说明</h2>
+          <span class="card-note">独立复算请对照 input/README.md 与 input/health.json</span>
+        </div>
+        <div id="rulesGrid" class="rules-grid">
+          <div class="rule">
+            <h3>1 · 分级阈值</h3>
+            <ul>
+              <li><b>BMI</b>：&lt;18.5 偏瘦；18.5–23.9 正常；24.0–27.9 超重；≥28.0 肥胖（按身高体重算出并四舍五入到 1 位小数后分级）。</li>
+              <li><b>血压</b>：&lt;120/80 正常；120–139 或 80–89 正常高值；140–159 或 90–99 高血压 1 级；≥160 或 ≥100 高血压 2 级；收缩压与舒张压分属不同级别时取较高一级。</li>
+              <li><b>空腹血糖</b>：&lt;6.1 正常；6.1–6.9 空腹血糖受损；≥7.0 糖尿病。</li>
+              <li><b>血脂异常</b>：TC ≥5.2，或 TG ≥1.7，或 LDL ≥3.4，或 HDL &lt;1.0（男）/ &lt;1.3（女），任一满足即异常。</li>
+              <li><b>腰围</b>：≥90 cm（男）/ ≥85 cm（女）；<b>尿酸</b>：≥420（男）/ ≥360（女）μmol/L；<b>ALT</b>：≥40 U/L。</li>
+            </ul>
+          </div>
+          <div class="rule">
+            <h3>2 · 异常项与代谢综合征</h3>
+            <ul>
+              <li><b>异常项 7 项</b>：BMI 异常（偏瘦 / 超重 / 肥胖）、血压异常（高血压 1 级或 2 级；正常高值不算）、血糖异常（≥6.1）、血脂异常、腰围超标、尿酸偏高、ALT 偏高。</li>
+              <li><b>代谢综合征 5 项</b>：腰围超标；TG ≥1.7；HDL 偏低；血压 ≥130/85；空腹血糖 ≥6.1。满足 ≥3 项即成立。</li>
+            </ul>
+          </div>
+          <div class="rule">
+            <h3>3 · 风险分层</h3>
+            <ul>
+              <li><b>高危</b>：满足任一——血压 2 级；空腹血糖 ≥7.0；代谢综合征成立；异常项数 ≥3。</li>
+              <li><b>中危</b>：非高危，且满足任一——异常项数 = 2；血压 1 级；空腹血糖受损（6.1–6.9）；血脂异常。</li>
+              <li><b>低危</b>：其余（非高危、异常项数 ≤1，且无血压 1 级 / 血糖受损 / 血脂异常）。</li>
+            </ul>
+          </div>
+          <div class="rule">
+            <h3>4 · 风险分与优先序</h3>
+            <ul>
+              <li>风险分 = 年龄（&lt;30:0 / 30–39:3 / 40–49:6 / ≥50:12）+ BMI（正常 0 / 偏瘦 4 / 超重 7 / 肥胖 14）+ 血压（正常 0 / 正常高值 5 / 1 级 10 / 2 级 16）+ 血糖（正常 0 / 受损 7 / 糖尿病 14）+ 血脂 6 + 腰围 6 + 尿酸 5 + ALT 5 + 代谢综合征 10 + 连续三年上升（收缩压 5 / 血糖 5 / BMI 4）；分项之和最高 102，风险分封顶 100。</li>
+              <li>优先序 = 按「风险分降序 → 异常项数降序 → 年龄降序 → 编号升序」唯一排序后的 1…N；1 为最高优先级，无并列序号。</li>
+            </ul>
+          </div>
+          <div class="rule">
+            <h3>5 · 三年趋势与口径分层</h3>
+            <ul>
+              <li>2023 / 2024 取档案记录，2025 取本次体检值；<b>连续三年上升</b> = 2023 &lt; 2024 &lt; 2025（严格递增），收缩压 / 空腹血糖 / BMI 分别判定。</li>
+              <li><b>概览、风险构成、异常项、名单、详情、CSV</b> 跟随全部筛选；<b>部门对比</b>只随性别 + 年龄段；<b>年度趋势</b>只随性别；分级判定、异常项、MetS、风险分、优先序、连续三年上升不随任何筛选重算。</li>
+            </ul>
+          </div>
+          <div class="rule">
+            <h3>6 · 导出格式</h3>
+            <ul>
+              <li>26 列：编号、部门、性别、年龄、风险分层、风险分、优先序、异常项数、BMI、BMI 分级、收缩压、舒张压、血压分级、空腹血糖、血糖分级、TC、TG、HDL、LDL、血脂异常、腰围、尿酸、ALT、代谢综合征、连续三年上升、随访备注。</li>
+              <li>UTF-8 带 BOM、CRLF、全字段双引号；文本列去前导空白后以 <code>= + - @</code> 开头时前置单引号；数值列保持数值；备注中的逗号、引号、换行可往返；空结果禁用导出。</li>
+            </ul>
+          </div>
+          <div class="rule">
+            <h3>7 · 备注、空态与数据隐私</h3>
+            <ul>
+              <li>随访备注 ≤120 字，仅保存在本机浏览器；不改变任何指标、分层、风险分或优先序；存储不可用时提示「存储受限 · 仅本页有效」并保持当页可用；损坏数据不崩。</li>
+              <li>默认选中优先序第 1 位；筛选后原选中仍在结果中则保持，否则选中新结果第 1 位；空结果不选中、导出禁用、可一键清除全部筛选。</li>
+              <li>数据为虚构演练数据（合成），仅以编号标识，不含姓名、手机号、身份证号、住址等个人信息；页面不联网、无后端、无第三方脚本或字体。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <p><b>青禾科技 2025 年度员工健康体检 · 风险分层看板</b>（参考成品）</p>
+        <p>数据为程序生成的合成演练数据，不对应任何真实个人或企业；代码与文档以 MIT 授权，详见 <code>SOURCES.md</code> 与 <code>LICENSE</code>。</p>
+      </div>
+    </footer>
+  </body>
+</html>
