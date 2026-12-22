@@ -59,7 +59,7 @@
 ## 6. 验证环境、已知缺口与边界
 
 - **已实跑**：Windows 11 x64；Python 3.14.0；pytest 9.2.0；Playwright 1.62.0 + Chromium 151.0.7922.34（headless、`offline=True`；版本锁定见 `requirements-dev.txt`）；`python -m pytest -q` → `44 passed`；`python input/generate.py --check` 通过；`python tests/dump_oracle.py --check` 通过；`python tests/manifest.py --check` 通过；`python tests/cross_check.py` 逐字节相同 0 个。证据见 `evidence/`，测试原始输出见 `evidence/tests.txt`。
-- **fresh clone 复核**：`git clone --depth 1` 到新目录后，`generate.py --check`、`manifest.py --check`、`python -m pytest -q` 均通过（44 passed）；原文与目录树见 `evidence/tests.txt` 末尾。
+- **fresh clone 复核**：`git clone --depth 1` 到新目录后，`generate.py --check`、`manifest.py --check`、`dump_oracle.py --check`、`python -m pytest -q` 均通过（44 passed）；原文与目录树见 `evidence/tests.txt` 末尾。**一键复核**：`python verify.py` 串起数据一致、清单一致、独立复算与 44 项 E2E；`python verify.py --skip-tests` 只跑前三步。
 - **未实跑 / 不含（如实声明，不编造记录）**：
   - Docker 容器、云端 CI、Linux / macOS 实跑：本机无容器环境；成品为纯静态前端、检查脚本只用跨平台 Python 标准库 + Playwright，按 `README.md` 命令可在其他机器复跑，但未声称已在这些环境运行。
   - Firefox / WebKit / 真机：仅 Chromium 自动验收；成品使用标准 HTML / CSS / 原生 JS 与系统字体，未在 Firefox / WebKit 实跑；真机不含。
@@ -78,6 +78,7 @@
 | 独立复算与测试 | `tests/test_health.py`、`tests/dump_oracle.py` | `python -m pytest -q`、`python tests/dump_oracle.py --check` |
 | 验收表 | `rubric.md` | `test_rubric_consistency`（测试名、判定项与关键数字双向核对） |
 | 指纹与清单 | `identify.py`、`tests/manifest.py`、`evidence/` | `python identify.py`、`python tests/manifest.py --check` |
+| 一键复核 | `verify.py` | `python verify.py` / `python verify.py --skip-tests` |
 | 授权 | `LICENSE`、本文件 §4 | MIT；独立授权声明覆盖训练 / 评测 / 改写 |
 
 **关于来源可追溯**：全部素材由本包内生成器产生，不依赖任何外部下载；如验收方需要独立重建，在包根执行 `python input/generate.py` 即可逐字节重建数据，再执行 `python tests/manifest.py` 重建清单哈希。

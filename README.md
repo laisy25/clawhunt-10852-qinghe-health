@@ -25,6 +25,8 @@ python -m http.server 8052 --bind 127.0.0.1
 
 浏览器访问 `http://127.0.0.1:8052/reference/`；关闭服务按 Ctrl+C。
 
+**一行复核（干净机器）**：`python -m pip install -r requirements-dev.txt && python -m playwright install chromium && python verify.py`（串起 `generate --check`、`manifest --check`、`dump_oracle --check` 与 44 项 E2E；不装浏览器时用 `python verify.py --skip-tests` 跑前三步）。
+
 **最小启动验收（不需要 Python / Playwright，只用浏览器）**：
 
 1. `git clone https://github.com/laisy25/clawhunt-10852-qinghe-health.git && cd clawhunt-10852-qinghe-health`，或解压交付包。
@@ -70,6 +72,7 @@ python -m pytest -q
 ## 五、独立复算与重建
 
 ```sh
+python verify.py                        # 一键复核：数据/清单/独立复算/44 项 E2E
 python input/generate.py --check        # 数据与生成器一致（不重写文件）
 python tests/dump_oracle.py --out evidence/oracle.txt   # 重建关键数字（rubric Q1–Q8 对照）
 python tests/capture_evidence.py        # 重建 evidence/wide.png、mobile.png（需 Playwright）

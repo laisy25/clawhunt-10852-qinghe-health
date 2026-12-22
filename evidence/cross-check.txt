@@ -1,5 +1,5 @@
 # 跨题包逐文件 SHA-256 比对（去重核对）
-本包：clawhunt-10852，共 25 个文件（排除 .git / 缓存 / tmp；保留 evidence 指纹文件）
+本包：clawhunt-10852，共 26 个文件（排除 .git / 缓存 / tmp；保留 evidence 指纹文件）
 本包文件清单哈希见 evidence/MANIFEST.sha256；本表只列逐字节相同的文件。
 
 比对对象与结果（含仓库 URL、brief/data 指纹前 8 位、文件数、逐字节相同数）：

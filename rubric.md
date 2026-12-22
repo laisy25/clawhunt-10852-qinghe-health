@@ -10,9 +10,9 @@
 
 | 项 | 判定为「是」的条件 | 主要验证 |
 |---|---|---|
-| V1 | 1440×960 与 390×844 下均无整页横向溢出（另测 1280×900、1024×768、768×900、320×700）；六项指标卡（240、37 人、82 人、17.8、20 人、63 人）的标签、数字、说明互不遮挡；主指标数字字号 ≥ 24px（本包桌面 30px、手机 26px、320 宽 24px）；宽表在卡片内局部横滚、名单在卡片内独立滚动；手机点选员工后详情进入视口，并可一键「返回名单」回到原行 | `test_viewport_overflow_and_typography`、`test_mobile_row_detail_and_back` |
+| V1 | 1440×960 与 390×844 下均无整页横向溢出（另测 1280×900、1024×768、768×900、320×700）；判据：`document.documentElement.scrollWidth ≤ window.innerWidth`；六项指标卡（240、37 人、82 人、17.8、20 人、63 人）的标签、数字、说明互不遮挡（三者矩形不相交）；主指标数字 computed font-size ≥ 24px（本包桌面 30px、手机 26px、320 宽 24px）；宽表在卡片内局部横滚、名单在卡片内独立滚动；手机点选员工后详情进入视口，并可一键「返回名单」回到原行 | `test_viewport_overflow_and_typography`、`test_mobile_row_detail_and_back` |
 | V2 | 风险构成环形图含 3 段（高危 37 / 中危 82 / 低危 121，中心 240，图例含人数与占比）；异常项检出 7 根条（BMI 89 / 血压 26 / 血糖 31 / 血脂 78 / 腰围 31 / 尿酸 16 / ALT 19，各标人数与率）；年度趋势 3 条折线（9 个数据点、图例、0–yMax 百分比纵轴与网格、年份轴、数值表）；部门对比 6 行 + 高危率条；详情含风险分 10 项拆解、7 项异常、MetS 5 项、三年趋势 3 行 | `test_default_state_and_kpis`、`test_tier_donut_and_abnormal_bars`、`test_trend_chart_and_scope_layers`、`test_dept_table_oracle_and_highlight`、`test_detail_abnormal_mets_score_breakdown` |
-| V3 | 语义配色一致（青绿主色；高危珊瑚、中危琥珀、低危苔绿；备注蓝；连续上升琥珀）；分层、异常、备注、上升、MetS 都有文字，不只靠颜色；选中行有底色与左线且可辨；键盘焦点可见（outline 非 none）；系统字体渲染正常、对比清楚；无外链字体 / 图片 | `test_keyboard_roving_and_note_flow`、`test_title_and_a11y_roles`、`test_rules_and_data_disclosure` |
+| V3 | 语义配色一致：青绿主色 `#0e6f63`；高危珊瑚 `#c94f3d`、中危琥珀 `#c58a1e`、低危苔绿 `#2f8f6b`；备注蓝、连续上升琥珀；分层、异常、备注、上升、MetS 都有文字，不只靠颜色；选中行有底色与左线且可辨；键盘焦点可见（computed `outline-style` 非 `none`）；系统字体渲染正常、对比清楚；无外链字体 / 图片 | `test_keyboard_roving_and_note_flow`、`test_title_and_a11y_roles`、`test_rules_and_data_disclosure` |
 
 ## 二、功能与交互
 
@@ -55,6 +55,8 @@
 | 4 附素材来源与授权说明（覆盖训练并允许改写） | `SOURCES.md`：素材来源、制作方式、授权范围（复制、AI 训练、评测、改写加工）、合规声明；`LICENSE`（MIT，正式交付后生效）；数据生成器可完整重建 | `test_sources_license_and_privacy`、`test_identify_hashes_and_duplicate_guard` |
 | 5 属指定场景与题型，不与其他单重复 | 场景：员工年度体检与慢病风险分层（健康指标）；核心机制：7 项异常判定、MetS 5 项、三层分层、十项加权风险分与唯一优先序、三年严格递增、口径三层分层、安全 CSV、本机备注；`identify.py` 三列哈希 + `tests/cross_check.py` 文件级比对（`evidence/cross-check.txt`，逐字节相同 0 个） | `test_identify_hashes_and_duplicate_guard`、`test_evidence_bundle`、`test_data_contract_and_boundary_fixtures` |
 
+**范围外（如实声明，不视为缺口）**：Firefox / WebKit / 真机、Docker / 云 CI 未实跑；本机等价验证为 Windows 11 x64 + Chromium 151.0.7922.34 离线（`offline=True`）；Linux / macOS 可按 `README.md` 命令复跑但未声称已运行。**平台全量去重口径**：`python tests/cross_check.py --out <输出> <平台既有题包目录...>` 可对任意题包目录逐文件哈希比对；本包已比对 7 个本机可得同批 B1 题包（0 个逐字节相同，`evidence/cross-check.txt` 逐包列出仓库 URL 与 brief/data 哈希前缀）；全平台唯一性由平台侧按同一口径批量核验。**一键复核**：`python verify.py`（数据 → 清单 → 独立复算 → 44 项 E2E）。
+
 ## 六、需求 → 检查项 → 测试
 
 | 需求条目 | 落点 | 检查项 | 测试 |
@@ -88,6 +90,7 @@
 ## 八、复核命令
 
 ```sh
+python verify.py                          # 一键复核：数据/清单/独立复算/44 项 E2E（或 python verify.py --skip-tests）
 python input/generate.py --check          # 数据与生成器一致
 python -m pytest -q                       # 44 passed（离线 Chromium；参考 time 约 25–40s）
 python tests/dump_oracle.py --check       # 关键数字与独立复算一致

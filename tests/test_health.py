@@ -548,7 +548,7 @@ def add_note(page, sid, text, expect="已保存到本机"):
 # ==========================================================================
 def test_package_structure():
     required = [
-        "README.md", "brief.md", "rubric.md", "SOURCES.md", "LICENSE", "identify.py", "pytest.ini", "requirements-dev.txt",
+        "README.md", "brief.md", "rubric.md", "SOURCES.md", "LICENSE", "identify.py", "pytest.ini", "requirements-dev.txt", "verify.py",
         "input/README.md", "input/generate.py", "input/health.json",
         "reference/index.html", "reference/style.css", "reference/data.js", "reference/engine.js", "reference/app.js",
         "tests/test_health.py", "tests/cross_check.py", "tests/capture_evidence.py", "tests/dump_oracle.py",
@@ -724,7 +724,7 @@ def test_evidence_bundle():
     listed = {ln.split("  ", 1)[1] for ln in lines}
     for f in ["brief.md", "input/health.json", "input/README.md", "reference/index.html", "reference/engine.js",
               "reference/app.js", "rubric.md", "tests/test_health.py", "evidence/tests.txt", "evidence/oracle.txt",
-              "requirements-dev.txt"]:
+              "requirements-dev.txt", "verify.py"]:
         assert f in listed, f
     r2 = run_py([str(ROOT / "tests" / "dump_oracle.py"), "--check"], timeout=120)
     assert r2.returncode == 0, r2.stdout + r2.stderr
