@@ -1,2 +1,20 @@
 ............................................                             [100%]
 44 passed in 26.02s
+
+====================================================================
+fresh clone 复核（2026-12-22，Windows 11 x64；无容器；离线上下文）
+$ git clone --depth 1 https://github.com/laisy25/clawhunt-10852-qinghe-health.git
+HEAD: 00a8c24 docs: pin dev deps, enrich cross-check with repo URLs and fingerprint prefixes
+$ python tests/manifest.py --check
+[ok] MANIFEST.sha256 与磁盘一致（29 个文件）
+$ python input/generate.py --check
+[ok] input\health.json 与生成器一致（180284 字节）
+[ok] reference\data.js 与生成器一致（180402 字节）
+[ok] 员工 240 人 · 边界样例 49 个
+$ python tests/dump_oracle.py --check
+[ok] evidence/oracle.txt 与独立复算一致
+$ python -m pytest -q
+44 passed in 28.08s
+$ git status --short
+（工作区 clean）
+evidence/：MANIFEST.sha256, cross-check.txt, identify.txt, mobile.png, oracle.txt, tests.txt, wide.png
