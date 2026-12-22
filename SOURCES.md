@@ -35,7 +35,7 @@
 **去重结果**：
 
 - `python identify.py`：题面 / 输入 JSON / 联合三列 SHA-256 见 `evidence/identify.txt`；与任何同结构题包比对均无相同指纹。
-- `python tests/cross_check.py --out evidence/cross-check.txt ../clawhunt-10964 ../clawhunt-10014 ../clawhunt-10047 ../clawhunt-10718 ../clawhunt-11679 ../clawhunt-12309 ../clawhunt-8439`：与本地可得的 7 个同批题包目录逐文件 SHA-256 比对，**逐字节相同文件 0 个**（含 `LICENSE`、`.gitignore`、`pytest.ini` 等通用文件亦不相同）。
+- `python tests/cross_check.py --out evidence/cross-check.txt ../clawhunt-10964 ../clawhunt-10014 ../clawhunt-10047 ../clawhunt-10718 ../clawhunt-11679 ../clawhunt-12309 ../clawhunt-8439`：与本地可得的 7 个同批题包目录逐文件 SHA-256 比对，**逐字节相同文件 0 个**（含 `LICENSE`、`.gitignore`、`pytest.ini` 等通用文件亦不相同）；输出逐包列出仓库 URL、`brief` / `data` 指纹前 8 位与文件数，便于第三方独立复算去重结论。
 - **覆盖范围与边界**：上述 7 个是交付时本机可得的同批 B1 题包；**全平台范围的唯一性由平台侧核验**，本单不声称比对过平台全部在办单。方法可复用于验收方手上的任何同结构或跨结构题包：同结构用 `python identify.py <目录>`（三列哈希任一相同即报匹配并退出 1）；跨结构用 `python tests/cross_check.py --out <输出文件> <目录...>`（逐字节相同文件数 > 0 即需复核）。
 - **比对口径与阈值（可一步复现）**：`identify.py` 对 `brief.md` 与 `input/health.json` 计算 SHA-256，输出 `brief` / `data` / `key`（前两者拼接后再哈希）三列；任一列相同即判为逐字节重复并退出 1。`cross_check.py` 对两包全部文件（排除 `.git`、缓存、tmp，保留 evidence 指纹文件）计算 SHA-256；相同文件数 > 0 即需复核，= 0 表示无逐字节重复。哈希不同但语义近似（改写、换行、同义替换、换数据）不自动判重复，由验收方结合题面、数据与机制人工判断。
 - **与 #10964 的差异**：同属 B1 数据看板造题单，但主题（健康指标 vs 教育成绩）、数据（体检指标与历史 vs 联考分数与选科）、核心机制（异常判定/MetS/分层/风险分/优先序/严格递增 vs 赋分/排名/临界/目标/位次增值）、交互（六类筛选与三层口径 vs 四类筛选）、视觉（环形/折线/异常条 vs 分布条/散点）与测试（49 个边界样例、44 项）均不同；文件逐字节相同 0 个。可核对清单落点：`evidence/MANIFEST.sha256`、`evidence/cross-check.txt`、`input/README.md` §3、`rubric.md`。
@@ -58,7 +58,7 @@
 
 ## 6. 验证环境、已知缺口与边界
 
-- **已实跑**：Windows 11 x64；Python 3.14.0；pytest 9.2.0；Playwright 1.62.0 + Chromium 151.0.7922.34（headless、`offline=True`）；`python -m pytest -q` → `44 passed`；`python input/generate.py --check` 通过；`python tests/dump_oracle.py --check` 通过；`python tests/manifest.py --check` 通过；`python tests/cross_check.py` 逐字节相同 0 个。证据见 `evidence/`，测试原始输出见 `evidence/tests.txt`。
+- **已实跑**：Windows 11 x64；Python 3.14.0；pytest 9.2.0；Playwright 1.62.0 + Chromium 151.0.7922.34（headless、`offline=True`；版本锁定见 `requirements-dev.txt`）；`python -m pytest -q` → `44 passed`；`python input/generate.py --check` 通过；`python tests/dump_oracle.py --check` 通过；`python tests/manifest.py --check` 通过；`python tests/cross_check.py` 逐字节相同 0 个。证据见 `evidence/`，测试原始输出见 `evidence/tests.txt`。
 - **fresh clone 复核**：`git clone --depth 1` 到新目录后，`generate.py --check`、`manifest.py --check`、`python -m pytest -q` 均通过（44 passed）；原文与目录树见 `evidence/tests.txt` 末尾。
 - **未实跑 / 不含（如实声明，不编造记录）**：
   - Docker 容器、云端 CI、Linux / macOS 实跑：本机无容器环境；成品为纯静态前端、检查脚本只用跨平台 Python 标准库 + Playwright，按 `README.md` 命令可在其他机器复跑，但未声称已在这些环境运行。

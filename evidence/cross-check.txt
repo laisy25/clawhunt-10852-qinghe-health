@@ -1,15 +1,15 @@
 # 跨题包逐文件 SHA-256 比对（去重核对）
-本包：clawhunt-10852，共 24 个文件（排除 .git / 缓存 / tmp；保留 evidence 指纹文件）
+本包：clawhunt-10852，共 25 个文件（排除 .git / 缓存 / tmp；保留 evidence 指纹文件）
 本包文件清单哈希见 evidence/MANIFEST.sha256；本表只列逐字节相同的文件。
 
-比对对象与结果：
-- ../clawhunt-10964（24 个文件）：逐字节相同 0 个
-- ../clawhunt-10014（56 个文件）：逐字节相同 0 个
-- ../clawhunt-10047（47 个文件）：逐字节相同 0 个
-- ../clawhunt-10718（23 个文件）：逐字节相同 0 个
-- ../clawhunt-11679（30 个文件）：逐字节相同 0 个
-- ../clawhunt-12309（37 个文件）：逐字节相同 0 个
-- ../clawhunt-8439（155 个文件）：逐字节相同 0 个
+比对对象与结果（含仓库 URL、brief/data 指纹前 8 位、文件数、逐字节相同数）：
+- ../clawhunt-10964（24 个文件）：逐字节相同 0 个；brief c520f266 · data ee4d3a81；仓库=https://github.com/laisy25/clawhunt-10964-yunqi-exam.git
+- ../clawhunt-10014（56 个文件）：逐字节相同 0 个；非本结构（缺 brief.md 或 input/*.json）；仓库=https://github.com/laisy25/clawhunt-10014-tideforge.git
+- ../clawhunt-10047（47 个文件）：逐字节相同 0 个；非本结构（缺 brief.md 或 input/*.json）；仓库=https://github.com/laisy25/clawhunt-10047-neon-coil.git
+- ../clawhunt-10718（23 个文件）：逐字节相同 0 个；brief 4f7c3c01 · data 0eee3540；仓库=https://github.com/laisy25/clawhunt-10718-voice-dashboard.git
+- ../clawhunt-11679（30 个文件）：逐字节相同 0 个；非本结构（缺 brief.md 或 input/*.json）；仓库=https://github.com/laisy25/clawhunt-11679-sunset-2026.git
+- ../clawhunt-12309（37 个文件）：逐字节相同 0 个；非本结构（缺 brief.md 或 input/*.json）；仓库=https://github.com/laisy25/clawhunt-12309-visualcoding-film.git
+- ../clawhunt-8439（155 个文件）：逐字节相同 0 个；非本结构（缺 brief.md 或 input/*.json）；仓库=https://github.com/laisy25/clawhunt-8439-tidepost-news.git
 
 结论：逐字节相同文件合计 0 个。
 题面、合成数据、参考成品、测试与文档均为独立内容；场景与机制差异见 SOURCES.md §3。

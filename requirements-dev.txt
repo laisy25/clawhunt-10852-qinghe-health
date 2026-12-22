@@ -1,0 +1,6 @@
+# 验收/复跑依赖（可选；参考成品本身零依赖，只需 Chromium）
+# 以包根为工作目录：
+#   python -m pip install -r requirements-dev.txt
+#   python -m playwright install chromium
+pytest==9.2.0
+playwright==1.62.0

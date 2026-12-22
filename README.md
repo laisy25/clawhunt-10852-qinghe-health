@@ -47,10 +47,10 @@ python -m http.server 8052 --bind 127.0.0.1
 
 ## 四、自动检查
 
-网页本身不需要 Python。可选验收环境：Python 3.14、pytest 9.2.0、Playwright 1.62.0（含 Chromium 151.0.7922.34）。首次安装需要联网或离线缓存；测试本身在 `offline=True` 的浏览器上下文中运行，不访问网络。以包根为工作目录：
+网页本身不需要 Python。可选验收环境：Python 3.14、pytest 9.2.0、Playwright 1.62.0（含 Chromium 151.0.7922.34）。版本已锁定在 `requirements-dev.txt`；首次安装需要联网或离线缓存；测试本身在 `offline=True` 的浏览器上下文中运行，不访问网络。以包根为工作目录：
 
 ```sh
-python -m pip install pytest==9.2.0 playwright==1.62.0
+python -m pip install -r requirements-dev.txt
 python -m playwright install chromium
 python -m pytest -q
 ```
